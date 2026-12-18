@@ -1,27 +1,44 @@
 /* =========================================================
    ASCIIFY SYSTEM — Unified Asciify Engine 5.1.36 integration
-   Always-on topographic/contour backgrounds, full-site decode,
-   DitherImage scroll reveals, SilkVeil, Compare lens, WaveTransition
+   - Hero: Catedral de Burgos in livingStill ASCII (continuous + hover/touch)
+   - Section backgrounds: caustics, constellation, interference, contour
+   - Full-site decode, DitherImage scroll reveals, SilkVeil, Compare, WaveTransition
    ========================================================= */
 
-import { background, topographic, contour } from 'asciify-engine/backgrounds';
+import {
+  background,
+  topographic,
+  contour,
+  caustics,
+  constellation,
+  interference,
+} from 'asciify-engine/backgrounds';
 import {
   silkVeil,
   ditherImage,
   decode,
   compare,
+  livingStill,
   waveTransition,
   ditherPatternCss,
 } from 'asciify-engine/components';
 import { isGlyphFieldSupported } from 'asciify-engine/field';
 import { setFieldBudget } from 'asciify-engine/kit';
 
+const BG_PRESETS = {
+  topographic,
+  contour,
+  caustics,
+  constellation,
+  interference,
+};
+
 export function initAsciifySystem() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const webglReady = isGlyphFieldSupported();
   const handles = [];
 
-  setFieldBudget(12);
+  setFieldBudget(14);
   document.documentElement.dataset.webgl = webglReady ? 'on' : 'off';
 
   /* 1. Zero-WebGL SVG dither textures on marked editorial surfaces */
@@ -39,42 +56,49 @@ export function initAsciifySystem() {
   applyDitherPatterns();
   window.addEventListener('rss:theme-change', applyDitherPatterns);
 
-  /* 2. Always-active Hero / Header Generative Field */
-  const heroHost = document.querySelector('[data-ascii-bg]');
-  if (heroHost && webglReady) {
-    const presetName = heroHost.getAttribute('data-ascii-bg') || 'topographic';
-    const preset = presetName === 'contour' ? contour : topographic;
-    const clearEls = Array.from(heroHost.querySelectorAll('[data-ascii-clear]'));
-
-    const primaryField = background(heroHost, {
-      preset,
-      clear: clearEls,
-      cellSize: 12,
-      speed: prefersReduced.matches ? 0 : 0.72,
-      opacity: presetName === 'contour' ? 0.54 : 0.65,
-      cursor: presetName !== 'contour' && !prefersReduced.matches,
-      lazy: false,
-      look: { maxPixelRatio: 1 },
+  /* 2. Hero Living Still ASCII (Catedral de Burgos) */
+  const livingHero = document.querySelector('[data-ascii-living]');
+  if (livingHero && webglReady) {
+    const src = livingHero.getAttribute('data-ascii-living');
+    const heroStill = livingStill(livingHero, {
+      source: src,
+      finish: 'ascii',
+      speed: prefersReduced.matches ? 0 : 0.9,
+      strength: prefersReduced.matches ? 0 : 0.9,
+      interactive: !prefersReduced.matches,
     });
-    handles.push(primaryField);
+    handles.push(heroStill);
+  }
 
-    heroHost.querySelectorAll('[data-ascii-pulse]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (primaryField?.field?.pulse) {
-          primaryField.field.pulse({ element: btn, strength: 1.35 });
-        }
+  /* 3. Section Generative ASCII Backgrounds (Services, Stack, Contact, Catalog) */
+  if (webglReady) {
+    document.querySelectorAll('[data-ascii-bg]').forEach((host, idx) => {
+      const presetName = host.getAttribute('data-ascii-bg') || 'topographic';
+      const preset = BG_PRESETS[presetName] || topographic;
+      const clearEls = Array.from(host.querySelectorAll('[data-ascii-clear]'));
+
+      const fieldBg = background(host, {
+        preset,
+        clear: clearEls,
+        cellSize: 12,
+        speed: prefersReduced.matches ? 0 : 0.62,
+        opacity: presetName === 'contour' ? 0.54 : 0.48,
+        cursor: !prefersReduced.matches,
+        lazy: idx > 0,
+        look: { maxPixelRatio: 1 },
       });
+      handles.push(fieldBg);
     });
   }
 
-  /* 3. Expressive Typography Decode on ALL text elements */
+  /* 4. Expressive Typography Decode on ALL text elements */
   if (!prefersReduced.matches) {
     const textTargets = document.querySelectorAll(
       '[data-ascii-decode], h1 .line, h2, h3, .banner-sub, .section-sub, .featured-desc, .service-item p, .stack-card p, .tl-org, .tl-item li, .project-description, .site-nav a, .tag'
     );
     const seen = new Set();
     textTargets.forEach((el) => {
-      if (seen.has(el) || el.closest('.sr-only') || el.id === 'contactStatusText') return;
+      if (seen.has(el) || el.closest('.sr-only')) return;
       seen.add(el);
 
       const isInteractiveOrHeading =
@@ -91,7 +115,7 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 4. SilkVeil Stages */
+  /* 5. SilkVeil Stages */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-silk]').forEach((stage) => {
       const mode = stage.getAttribute('data-ascii-silk') || 'ascii';
@@ -110,7 +134,7 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 5. Interactive Photo-to-ASCII Compare Lens (e.g. img/bg1.jpg) */
+  /* 6. Interactive Photo-to-ASCII Compare Lens (img/bg1.jpg) */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-compare]').forEach((frame) => {
       const img = frame.querySelector('img');
@@ -123,7 +147,7 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 6. DitherImage on Portfolio Work Cards (scroll reveal + hover) */
+  /* 7. DitherImage on Portfolio Work Cards (scroll reveal + hover) */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-dither]').forEach((figure) => {
       const mark = figure.getAttribute('data-ascii-dither') || 'bayer';
@@ -137,7 +161,7 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 7. WaveTransition helper for Catalog Filtering */
+  /* 8. WaveTransition helper for Catalog Filtering */
   const createWaveSwap = (containerEl) => {
     if (!containerEl || !webglReady || prefersReduced.matches) {
       return (fn) => fn();

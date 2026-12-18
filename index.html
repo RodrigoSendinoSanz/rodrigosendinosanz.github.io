@@ -92,7 +92,10 @@
 
     <main class="page" id="main-content">
       <!-- ===================== HERO ===================== -->
-      <section class="banner" id="banner" data-ascii-bg="topographic">
+      <section class="banner" id="banner">
+        <div class="banner-bg-stage" data-ascii-living="/img/catedral-burgos.jpg" aria-hidden="true">
+          <img src="/img/catedral-burgos.jpg" alt="" />
+        </div>
         <div class="container banner-grid">
           <div class="banner-copy ascii-veil" data-ascii-clear>
             <div class="banner-meta">
@@ -214,7 +217,7 @@
       </section>
 
       <!-- ===================== SERVICES (EDITORIAL INDEX) ===================== -->
-      <section class="section services" id="services">
+      <section class="section services" id="services" data-ascii-bg="caustics">
         <div class="container">
           <div class="section-head">
             <span class="section-index" data-ascii-decode>02</span>
@@ -388,7 +391,7 @@
       </section>
 
       <!-- ===================== TECH STACK ===================== -->
-      <section class="section skills" id="skills">
+      <section class="section skills" id="skills" data-ascii-bg="constellation">
         <div class="container">
           <div class="section-head">
             <span class="section-index" data-ascii-decode>04</span>
@@ -474,7 +477,7 @@
               <span class="section-index" data-ascii-decode>05</span>
               <h2 class="section-title">Experiencia y formación</h2>
               <p class="section-sub">
-                Trayectoria profesional y académica en desarrollo web, arquitectura full stack, observabilidad y cloud. Arrastra el divisor sobre el retrato para explorar la lente ASCII en tiempo real.
+                Trayectoria profesional y académica en desarrollo web, arquitectura full stack, observabilidad y cloud.
               </p>
             </div>
 
@@ -589,7 +592,7 @@
       </section>
 
       <!-- ===================== CONTACT ===================== -->
-      <section class="section contact" id="contact">
+      <section class="section contact" id="contact" data-ascii-bg="interference">
         <div class="container">
           <div class="section-head">
             <span class="section-index" data-ascii-decode>06</span>
@@ -627,10 +630,6 @@
                   <span class="btn-label">Enviar mensaje</span>
                   <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                 </button>
-                <div class="contact-status">
-                  <span class="status-orb-slot" id="contactStatusOrb" aria-hidden="true"></span>
-                  <span id="contactStatusText" role="status" aria-live="polite"></span>
-                </div>
               </div>
             </form>
           </div>
