@@ -1,6 +1,6 @@
 /* =========================================================
    ASCIIFY SYSTEM — Unified Asciify Engine 5.1.36 integration
-   - Hero: Catedral de Burgos in livingStill ASCII (continuous + hover/touch)
+   - Hero: Catedral de Burgos / Gran Vía de Madrid in Studio ASCII
    - Section backgrounds: caustics, constellation, interference, contour
    - Full-site decode, DitherImage scroll reveals, SilkVeil, Compare, WaveTransition
    ========================================================= */
@@ -18,7 +18,6 @@ import {
   ditherImage,
   decode,
   compare,
-  livingStill,
   waveTransition,
   ditherPatternCss,
 } from 'asciify-engine/components';
@@ -56,18 +55,256 @@ export function initAsciifySystem() {
   applyDitherPatterns();
   window.addEventListener('rss:theme-change', applyDitherPatterns);
 
-  /* 2. Hero Living Still ASCII (Catedral de Burgos) */
-  const livingHero = document.querySelector('[data-ascii-living]');
-  if (livingHero && webglReady) {
-    const src = livingHero.getAttribute('data-ascii-living');
-    const heroStill = livingStill(livingHero, {
-      source: src,
-      finish: 'ascii',
-      speed: prefersReduced.matches ? 0 : 0.9,
-      strength: prefersReduced.matches ? 0 : 0.9,
-      interactive: !prefersReduced.matches,
+  /* 2. Hero Studio — Burgos / Madrid, desktop + mobile, 15s cycle */
+  const livingHero = document.querySelector('[data-ascii-living-set]');
+  const placeTag = document.querySelector('[data-ascii-place]');
+  const heroCanvas = livingHero?.querySelector('.banner-ascii-canvas');
+  let slides = [];
+  try {
+    slides = JSON.parse(livingHero?.getAttribute('data-ascii-living-set') || '[]');
+  } catch (error) {
+    console.error('No se pudo leer la configuración del hero Studio.', error);
+  }
+
+  if (livingHero && heroCanvas && slides.length) {
+    const mobileQuery = window.matchMedia('(max-width: 860px)');
+    let index = 0;
+    let player = null;
+    let playerUrl = null;
+    let timer = null;
+    let disposed = false;
+    let heroIsVisible = !('IntersectionObserver' in window);
+
+    const heroSettings = {
+      version: 1,
+      aspectRatio: 'original',
+      style: 'ascii',
+      cellSize: 4,
+      charset: ' .:-=+*#%@',
+      colorMode: 'source',
+      ink: '#e6e3da',
+      backdrop: {
+        mode: 'blurred',
+        color: '#0c0d0b',
+        color2: '#1d1d1b',
+        blur: 14,
+        opacity: 0.3,
+      },
+      color: {
+        brightness: 0.05,
+        contrast: 1.2,
+        saturation: 1.2,
+        grayscale: 0,
+        tint: '#e6e3da',
+        amount: 0,
+        blend: 'source-over',
+        blackPoint: 0,
+        whitePoint: 1,
+        gamma: 1,
+        shadows: 0,
+        highlights: 0,
+        levels: 'auto',
+        denoise: 0,
+      },
+      dither: {
+        algorithm: 'atkinson',
+        palette: 'original',
+        colors: ['#080808', '#e6e3da'],
+        amount: 1,
+        scale: 2,
+        threshold: 0.5,
+        motion: 'none',
+        speed: 1,
+        direction: 45,
+        colorSpace: 'rgb',
+        linear: false,
+        serpentine: false,
+      },
+      motion: {
+        type: 'none',
+        speed: 0.7,
+        amount: 1,
+      },
+      hover: {
+        effect: 'trail',
+        strength: prefersReduced.matches ? 0 : 0.55,
+        radius: 0.35,
+        edgeSafe: false,
+      },
+    };
+
+    const urlFor = (slideIndex) =>
+      mobileQuery.matches ? slides[slideIndex].mobile : slides[slideIndex].desktop;
+
+    const showPoster = (url) => {
+      const source = livingHero.querySelector('source');
+      const poster = livingHero.querySelector('img');
+      if (source) source.srcset = url;
+      if (poster) poster.src = url;
+    };
+
+    const preload = (url) =>
+      new Promise((resolve, reject) => {
+        const image = new Image();
+        image.addEventListener('load', () => resolve(image), { once: true });
+        image.addEventListener('error', () => reject(new Error(`No se pudo cargar ${url}`)), { once: true });
+        image.src = url;
+      });
+
+    let pendingIndex = 0;
+    let pendingVersion = 0;
+    let switchPromise = null;
+    const mountHero = (nextIndex) => {
+      pendingIndex = nextIndex;
+      pendingVersion++;
+      if (switchPromise) return switchPromise;
+
+      let processedVersion = 0;
+      let targetVersion = pendingVersion;
+      switchPromise = (async () => {
+        try {
+          const { mountStudio } = await import('asciify-engine/studio');
+          while (!disposed) {
+            targetVersion = pendingVersion;
+            const targetIndex = pendingIndex;
+            const url = urlFor(targetIndex);
+            if (player && url === playerUrl) {
+              index = targetIndex;
+              processedVersion = targetVersion;
+              if (pendingVersion === targetVersion) break;
+              continue;
+            }
+
+            await preload(url);
+            if (disposed) break;
+
+            const replaceScene = async () => {
+              if (player) {
+                player.destroy();
+                player = null;
+                playerUrl = null;
+              }
+              showPoster(url);
+              const nextPlayer = await mountStudio(heroCanvas, url, {
+                settings: heroSettings,
+                maxDimension: 960,
+                maxCells: 16000,
+                fps: 24,
+                adaptive: true,
+                onError: (error) => console.error('No se pudo iniciar el hero Studio.', error),
+              });
+              if (disposed) {
+                nextPlayer.destroy();
+                return;
+              }
+              player = nextPlayer;
+              playerUrl = url;
+              if (document.hidden || !heroIsVisible || prefersReduced.matches) player.pause(true);
+              index = targetIndex;
+              if (placeTag) placeTag.textContent = slides[targetIndex].label;
+              livingHero.classList.add('is-live');
+            };
+
+            if (player && webglReady && !prefersReduced.matches) {
+              const heroWave = waveTransition(livingHero, {
+                direction: 'radial',
+                mark: 'ascii',
+                palette: 'glass',
+                cellSize: 8,
+                duration: 920,
+                refraction: 0.76,
+                turbulence: 0.38,
+                chromatic: 0.24,
+                bloom: 0.32,
+              });
+              try {
+                await heroWave.swap(replaceScene, {
+                  direction: 'radial',
+                  origin: { x: livingHero.clientWidth / 2, y: livingHero.clientHeight / 2 },
+                });
+              } finally {
+                heroWave.destroy();
+              }
+            } else {
+              await replaceScene();
+            }
+
+            processedVersion = targetVersion;
+            if (pendingIndex === targetIndex && urlFor(targetIndex) === playerUrl) break;
+          }
+        } catch (error) {
+          console.error('No se pudo montar la imagen del hero Studio.', error);
+          if (!player) livingHero.classList.remove('is-live');
+          processedVersion = targetVersion;
+        }
+      })().finally(() => {
+        switchPromise = null;
+        if (!disposed && processedVersion < pendingVersion) {
+          mountHero(pendingIndex);
+        }
+      });
+
+      return switchPromise;
+    };
+
+    const stopCycle = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+    const startCycle = () => {
+      if (prefersReduced.matches || slides.length < 2 || timer || document.hidden || !heroIsVisible) return;
+      timer = window.setInterval(() => {
+        mountHero((index + 1) % slides.length);
+      }, 15000);
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopCycle();
+        player?.pause(true);
+      } else {
+        if (!prefersReduced.matches) player?.pause(false);
+        startCycle();
+      }
+    };
+    const onViewportChange = () => {
+      mountHero(index);
+    };
+
+    mobileQuery.addEventListener('change', onViewportChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    let heroObserver = null;
+    if ('IntersectionObserver' in window) {
+      heroObserver = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          heroIsVisible = true;
+          startCycle();
+          if (!prefersReduced.matches) player?.pause(false);
+        } else {
+          heroIsVisible = false;
+          stopCycle();
+          player?.pause(true);
+        }
+      });
+      heroObserver.observe(livingHero);
+    }
+
+    mountHero(0).then(startCycle);
+    handles.push({
+      destroy() {
+        disposed = true;
+        stopCycle();
+        heroObserver?.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        mobileQuery.removeEventListener('change', onViewportChange);
+        player?.destroy();
+        player = null;
+        playerUrl = null;
+        livingHero.classList.remove('is-live');
+      },
     });
-    handles.push(heroStill);
   }
 
   /* 3. Section Generative ASCII Backgrounds (Services, Stack, Contact, Catalog) */
