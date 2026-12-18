@@ -15,13 +15,11 @@
 }
 
 .banner-bg-stage {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   z-index: 0;
   overflow: hidden;
-  opacity: 0.78;
+  opacity: 0.42;
 }
 
 .banner-bg-stage::after {
@@ -32,41 +30,18 @@
   z-index: 3;
   background: radial-gradient(
     ellipse at 65% 45%,
-    color-mix(in oklab, var(--bg) 18%, transparent) 0%,
-    color-mix(in oklab, var(--bg) 72%, transparent) 100%
+    color-mix(in oklab, var(--bg) 35%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 82%, transparent) 100%
   );
 }
 
-/* Poster photo remains as the startup and no-WebGL fallback. */
-.banner-bg-stage img {
+.banner-bg-stage > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 0.6s ease;
-}
-
-.banner-bg-stage.is-live img {
-  opacity: 0;
-}
-
-/* Keep the ASCII canvas hidden until its first frame is ready. */
-.banner-bg-stage .banner-ascii-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.banner-bg-stage.is-live .banner-ascii-canvas {
-  opacity: 1;
+  opacity: 0.28;
 }
 
 .banner-grid {

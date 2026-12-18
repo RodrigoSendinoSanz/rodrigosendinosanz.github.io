@@ -93,29 +93,14 @@
     <main class="page" id="main-content">
       <!-- ===================== HERO ===================== -->
       <section class="banner" id="banner">
-        <div
-          class="banner-bg-stage"
-          data-ascii-living-set='[
-            {"label":"EST. BURGOS, ES",
-             "desktop":"/img/catedral-burgos-desktop.jpg",
-             "mobile":"/img/catedral-burgos-mobile.jpg"},
-            {"label":"EST. MADRID, ES",
-             "desktop":"/img/gran-via-madrid-desktop.jpg",
-             "mobile":"/img/gran-via-madrid-mobile.jpg"}
-          ]'
-          aria-hidden="true"
-        >
-          <picture>
-            <source media="(max-width: 860px)" srcset="/img/catedral-burgos-mobile.jpg" />
-            <img src="/img/catedral-burgos-desktop.jpg" alt="" />
-          </picture>
-          <canvas class="banner-ascii-canvas" aria-hidden="true"></canvas>
+        <div class="banner-bg-stage" data-ascii-living="/img/catedral-burgos.jpg" aria-hidden="true">
+          <img src="/img/catedral-burgos.jpg" alt="" />
         </div>
         <div class="container banner-grid">
           <div class="banner-copy ascii-veil" data-ascii-clear>
             <div class="banner-meta">
               <span class="tag tag-live" data-ascii-decode>// PORTFOLIO · 2026</span>
-              <span class="tag" data-ascii-place>EST. BURGOS, ES</span>
+              <span class="tag">EST. BURGOS, ES</span>
             </div>
 
             <h1 class="banner-title">
@@ -219,7 +204,7 @@
               </div>
             </div>
 
-            <div class="featured-visual">
+            <div class="featured-visual" data-ascii-silk="ascii">
               <img
                 src="https://raw.githubusercontent.com/RodrigoSendinoSanz/ChefDesk/refs/heads/main/FRONTEND/public/icons/icon-96x96.png"
                 alt="Logotipo de la aplicación ChefDesk"

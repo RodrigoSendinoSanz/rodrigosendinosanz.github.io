@@ -1,8 +1,8 @@
 /* =========================================================
    ASCIIFY SYSTEM — Unified Asciify Engine 5.1.36 integration
-   - Hero: Burgos / Madrid ASCII field with liquid-glass hover and glyph wave transitions
+   - Hero: Catedral de Burgos in livingStill ASCII (continuous + hover/touch)
    - Section backgrounds: caustics, constellation, interference, contour
-   - Full-site decode, DitherImage scroll reveals, Compare, WaveTransition
+   - Full-site decode, DitherImage scroll reveals, SilkVeil, Compare, WaveTransition
    ========================================================= */
 
 import {
@@ -14,13 +14,15 @@ import {
   interference,
 } from 'asciify-engine/backgrounds';
 import {
+  silkVeil,
   ditherImage,
   decode,
   compare,
+  livingStill,
   waveTransition,
   ditherPatternCss,
 } from 'asciify-engine/components';
-import { isGlyphFieldSupported, mountGlyphField } from 'asciify-engine/field';
+import { isGlyphFieldSupported } from 'asciify-engine/field';
 import { setFieldBudget } from 'asciify-engine/kit';
 
 const BG_PRESETS = {
@@ -54,165 +56,18 @@ export function initAsciifySystem() {
   applyDitherPatterns();
   window.addEventListener('rss:theme-change', applyDitherPatterns);
 
-  /* 2. Hero ASCII field — Burgos / Madrid, desktop+mobile, 15s cycle. */
-  const livingHero = document.querySelector('[data-ascii-living-set]');
-  const placeTag = document.querySelector('[data-ascii-place]');
-  const heroPicture = livingHero ? livingHero.querySelector('picture') : null;
-  const heroPoster = heroPicture ? heroPicture.querySelector('img') : null;
-  const heroPosterSource = heroPicture ? heroPicture.querySelector('source') : null;
-  const heroCanvas = livingHero ? livingHero.querySelector('canvas') : null;
-  const heroCopy = document.querySelector('.banner-copy');
-  let slides = [];
-  try {
-    slides = JSON.parse(livingHero?.getAttribute('data-ascii-living-set') || '[]') || [];
-  } catch (error) {
-    console.error('No se pudo leer la lista de imágenes del hero.', error);
-  }
-  if (livingHero && heroCanvas && slides.length && webglReady) {
-    const mobileQuery = window.matchMedia('(max-width: 860px)');
-    let index = 0;
-    let activeUrl = mobileQuery.matches ? slides[0].mobile : slides[0].desktop;
-    let timer = null;
-    let swapping = false;
-    let disposed = false;
-    let viewportChanged = false;
-    let fieldReady = false;
-
-    const urlFor = (i) => (mobileQuery.matches ? slides[i].mobile : slides[i].desktop);
-    const cache = new Map();
-    const preload = (url) => {
-      if (!cache.has(url)) {
-        const img = new Image();
-        const loaded = new Promise((resolve, reject) => {
-          img.addEventListener('load', () => resolve(img), { once: true });
-          img.addEventListener('error', () => reject(new Error(`No se pudo cargar la imagen ${url}`)), { once: true });
-        });
-        img.src = url;
-        cache.set(
-          url,
-          typeof img.decode === 'function' ? img.decode().then(() => img).catch(() => loaded) : loaded
-        );
-      }
-      return cache.get(url);
-    };
-
-    const wave = waveTransition(livingHero, {
-      direction: 'radial',
-      mark: 'ascii',
-      palette: 'glass',
-      cellSize: 9,
-      duration: 900,
-      refraction: 0.62,
-      turbulence: 0.28,
-      chromatic: 0.16,
-      bloom: 0.2,
+  /* 2. Hero Living Still ASCII (Catedral de Burgos) */
+  const livingHero = document.querySelector('[data-ascii-living]');
+  if (livingHero && webglReady) {
+    const src = livingHero.getAttribute('data-ascii-living');
+    const heroStill = livingStill(livingHero, {
+      source: src,
+      finish: 'ascii',
+      speed: prefersReduced.matches ? 0 : 0.9,
+      strength: prefersReduced.matches ? 0 : 0.9,
+      interactive: !prefersReduced.matches,
     });
-    const field = mountGlyphField(heroCanvas, {
-      source: activeUrl,
-      charset: ' .:-=+*#%@',
-      cellSize: mobileQuery.matches ? 12 : 10,
-      maxPixelRatio: 1,
-      fit: 'cover',
-      color: 'source',
-      background: 'transparent',
-      clear: heroCopy || false,
-      hover: 'liquid-glass',
-      tap: 'none',
-      respectReducedMotion: true,
-    });
-
-    const showPoster = (url) => {
-      if (heroPosterSource) heroPosterSource.srcset = url;
-      if (heroPoster) heroPoster.src = url;
-    };
-
-    const commitSlide = async (next, url) => {
-      const image = await preload(url);
-      if (disposed) return;
-      await wave.swap(async () => {
-        await field.setSource(image);
-        if (disposed) return;
-        showPoster(url);
-        activeUrl = url;
-        index = next;
-        if (placeTag) placeTag.textContent = slides[next].label;
-      });
-    };
-
-    const goTo = async (next) => {
-      const url = urlFor(next);
-      if (swapping || disposed || !fieldReady || (next === index && url === activeUrl)) return;
-      swapping = true;
-      try {
-        await commitSlide(next, url);
-      } catch (error) {
-        console.error('No se pudo completar la transición del hero.', error);
-      } finally {
-        swapping = false;
-        if (!disposed && viewportChanged) {
-          viewportChanged = false;
-          if (urlFor(index) !== activeUrl) goTo(index);
-        }
-      }
-    };
-
-    const stopCycle = () => {
-      if (timer) {
-        window.clearInterval(timer);
-        timer = null;
-      }
-    };
-    const startCycle = () => {
-      if (!fieldReady || prefersReduced.matches || slides.length < 2 || timer || document.hidden) return;
-      timer = window.setInterval(() => goTo((index + 1) % slides.length), 15000);
-    };
-    const onVisibilityChange = () => {
-      if (document.hidden) stopCycle();
-      else startCycle();
-    };
-    const onViewportChange = () => {
-      field.update({ cellSize: mobileQuery.matches ? 12 : 10 });
-      if (swapping) viewportChanged = true;
-      else goTo(index);
-    };
-
-    mobileQuery.addEventListener('change', onViewportChange);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    let heroObserver = null;
-    if ('IntersectionObserver' in window) {
-      heroObserver = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) startCycle();
-        else stopCycle();
-      });
-      heroObserver.observe(livingHero);
-    }
-
-    field.ready
-      .then(() => {
-        if (disposed) return;
-        fieldReady = true;
-        livingHero.classList.add('is-live');
-        startCycle();
-      })
-      .catch((error) => {
-        console.error('No se pudo iniciar el campo ASCII del hero.', error);
-        field.destroy();
-        wave.destroy();
-      });
-
-    handles.push({
-      destroy() {
-        disposed = true;
-        stopCycle();
-        heroObserver?.disconnect();
-        document.removeEventListener('visibilitychange', onVisibilityChange);
-        mobileQuery.removeEventListener('change', onViewportChange);
-        livingHero.classList.remove('is-live');
-        field.destroy();
-        wave.destroy();
-      },
-    });
+    handles.push(heroStill);
   }
 
   /* 3. Section Generative ASCII Backgrounds (Services, Stack, Contact, Catalog) */
@@ -236,17 +91,16 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 4. Expressive Typography Decode — Scroll-driven integrate/disintegrate */
+  /* 4. Expressive Typography Decode on ALL text elements */
   if (!prefersReduced.matches) {
     const textTargets = document.querySelectorAll(
-      '[data-ascii-decode], h1 .line, h2, h3, .banner-sub, .section-sub, .featured-desc, .service-item p, .stack-card p, .tl-org, .tl-item li, .project-description, .site-nav a, .tag:not([data-ascii-place])'
+      '[data-ascii-decode], h1 .line, h2, h3, .banner-sub, .section-sub, .featured-desc, .service-item p, .stack-card p, .tl-org, .tl-item li, .project-description, .site-nav a, .tag'
     );
     const seen = new Set();
     textTargets.forEach((el) => {
       if (seen.has(el) || el.closest('.sr-only')) return;
       seen.add(el);
 
-      const inHeaderOrHero = Boolean(el.closest('#banner, .site-header, .catalog-hero'));
       const isInteractiveOrHeading =
         el.matches('h1 .line, h2, h3, .site-nav a, .tag, [data-ascii-decode]');
 
@@ -254,14 +108,33 @@ export function initAsciifySystem() {
         scramble: true,
         settle: 'text',
         duration: isInteractiveOrHeading ? 640 : 480,
-        trigger: inHeaderOrHero ? 'visible' : 'scroll',
+        trigger: 'visible',
         replayOnHover: isInteractiveOrHeading,
       });
       handles.push(h);
     });
   }
 
-  /* 5. Interactive Photo-to-ASCII Compare Lens (img/bg1.jpg) */
+  /* 5. SilkVeil Stages */
+  if (webglReady) {
+    document.querySelectorAll('[data-ascii-silk]').forEach((stage) => {
+      const mode = stage.getAttribute('data-ascii-silk') || 'ascii';
+      const veil = silkVeil(stage, {
+        variant: 'lumen',
+        mode,
+        state: prefersReduced.matches ? 'done' : 'generating',
+        contentAware: true,
+        ambientBleed: true,
+        feather: true,
+        float: !prefersReduced.matches,
+        hover: 'wake',
+        click: 'ripple',
+      });
+      handles.push(veil);
+    });
+  }
+
+  /* 6. Interactive Photo-to-ASCII Compare Lens (img/bg1.jpg) */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-compare]').forEach((frame) => {
       const img = frame.querySelector('img');
@@ -274,7 +147,7 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 6. DitherImage on Portfolio Work Cards (scroll reveal + hover) */
+  /* 7. DitherImage on Portfolio Work Cards (scroll reveal + hover) */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-dither]').forEach((figure) => {
       const mark = figure.getAttribute('data-ascii-dither') || 'bayer';
@@ -288,7 +161,7 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 7. WaveTransition helper for Catalog Filtering */
+  /* 8. WaveTransition helper for Catalog Filtering */
   const createWaveSwap = (containerEl) => {
     if (!containerEl || !webglReady || prefersReduced.matches) {
       return (fn) => fn();
