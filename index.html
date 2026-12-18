@@ -80,10 +80,6 @@
       </nav>
 
       <div class="header-controls">
-        <button class="icon-ctrl" id="motionToggle" type="button" aria-pressed="false" aria-label="Pausar animación de fondo ASCII">
-          <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
-          <span class="motion-label">ASCII: VIVO</span>
-        </button>
         <button class="icon-ctrl theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Cambiar a modo claro">
           <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
           <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
@@ -100,7 +96,7 @@
         <div class="container banner-grid">
           <div class="banner-copy ascii-veil" data-ascii-clear>
             <div class="banner-meta">
-              <span class="tag tag-live" data-ascii-decode>// ASCII DIGITAL EDITORIAL · 2026</span>
+              <span class="tag tag-live" data-ascii-decode>// PORTFOLIO · 2026</span>
               <span class="tag">EST. BURGOS, ES</span>
             </div>
 
@@ -205,10 +201,11 @@
               </div>
             </div>
 
-            <div class="featured-visual" data-ascii-silk="ascii" data-dither-bg="bayer4">
+            <div class="featured-visual" data-ascii-silk="ascii">
               <img
                 src="https://raw.githubusercontent.com/RodrigoSendinoSanz/ChefDesk/refs/heads/main/FRONTEND/public/icons/icon-96x96.png"
                 alt="Logotipo de la aplicación ChefDesk"
+                crossorigin="anonymous"
                 loading="lazy"
               />
             </div>
@@ -469,63 +466,124 @@
         </div>
       </section>
 
-      <!-- ===================== EXPERIENCE ===================== -->
+      <!-- ===================== EXPERIENCE & FORMATION ===================== -->
       <section class="section about" id="about">
         <div class="container">
-          <div class="section-head">
-            <span class="section-index" data-ascii-decode>05</span>
-            <h2 class="section-title">Experiencia y formación</h2>
-            <p class="section-sub">Trayectoria profesional y académica en desarrollo y tecnología.</p>
+          <div class="about-grid">
+            <div class="section-head" style="margin-bottom: 0;">
+              <span class="section-index" data-ascii-decode>05</span>
+              <h2 class="section-title">Experiencia y formación</h2>
+              <p class="section-sub">
+                Trayectoria profesional y académica en desarrollo web, arquitectura full stack, observabilidad y cloud. Arrastra el divisor sobre el retrato para explorar la lente ASCII en tiempo real.
+              </p>
+            </div>
+
+            <div class="about-portrait-card">
+              <div class="about-portrait-stage" data-ascii-compare>
+                <img src="/img/bg1.jpg" alt="Retrato de Rodrigo Sendino Sanz" loading="lazy" />
+              </div>
+              <div class="about-portrait-meta">
+                <span>IMG // BG1.JPG</span>
+                <span>LENTE FOTO ↔ ASCII</span>
+              </div>
+            </div>
           </div>
 
-          <div class="timeline">
-            <article class="tl-item">
-              <span class="tl-date mono">JUN 2022 — PRESENTE</span>
-              <h3>Frontend Web Developer — Desarrollo Digital</h3>
-              <p class="tl-org">UNIR — Universidad Internacional de La Rioja</p>
-              <ul>
-                <li><strong>Aplicaciones web:</strong> desarrollo y evolución de soluciones digitales con Angular, TypeScript y JavaScript.</li>
-                <li><strong>Integración de APIs:</strong> conexión de servicios para filtros avanzados, personalización y funcionalidades dinámicas.</li>
-                <li><strong>Módulos interactivos:</strong> creación de cards, banners y experiencias orientadas a una mejor experiencia de usuario.</li>
-                <li><strong>Backend y observabilidad:</strong> ampliación del perfil hacia Node.js, SRE e ingestión y análisis de logs de Adobe Experience Manager.</li>
-                <li><strong>Monitorización:</strong> creación de paneles en Grafana para analizar el estado y comportamiento de los sistemas.</li>
-                <li><strong>IA aplicada:</strong> exploración de análisis asistido para detectar y notificar posibles errores y automatizar procesos.</li>
-              </ul>
-            </article>
+          <div class="about-columns">
+            <div class="about-col">
+              <div class="about-col-head">
+                <h3>Experiencia profesional</h3>
+                <span class="tag">EXP // 01–03</span>
+              </div>
 
-            <article class="tl-item">
-              <span class="tl-date mono">MAR 2022 — JUN 2022</span>
-              <h3>Becario de desarrollo web</h3>
-              <p class="tl-org">UNIR — La Universidad en Internet</p>
-              <ul>
-                <li><strong>Email marketing:</strong> plantillas responsive orientadas a conversión.</li>
-                <li><strong>Webflow:</strong> creación y mantenimiento de sitios web interactivos.</li>
-                <li><strong>HubSpot:</strong> desarrollo de landing pages para marketing y captación.</li>
-              </ul>
-            </article>
+              <div class="timeline">
+                <article class="tl-item">
+                  <span class="tl-date mono">JUN 2022 — PRESENTE</span>
+                  <h3>Frontend Web Developer — Desarrollo Digital</h3>
+                  <p class="tl-org">UNIR — Universidad Internacional de La Rioja</p>
+                  <ul>
+                    <li><strong>Aplicaciones web:</strong> desarrollo y evolución de soluciones digitales con Angular, TypeScript y JavaScript.</li>
+                    <li><strong>Integración de APIs:</strong> conexión de servicios para filtros avanzados, personalización y funcionalidades dinámicas.</li>
+                    <li><strong>Módulos interactivos:</strong> creación de cards, banners y experiencias orientadas a una mejor experiencia de usuario.</li>
+                    <li><strong>Backend y observabilidad:</strong> ampliación del perfil hacia Node.js, SRE e ingestión y análisis de logs de Adobe Experience Manager.</li>
+                    <li><strong>Monitorización:</strong> creación de paneles en Grafana para analizar el estado y comportamiento de los sistemas.</li>
+                    <li><strong>IA aplicada:</strong> exploración de análisis asistido para detectar y notificar posibles errores y automatizar procesos.</li>
+                  </ul>
+                </article>
 
-            <article class="tl-item">
-              <span class="tl-date mono">2019 — 2020</span>
-              <h3>Gestor de E-Commerce &amp; Marketing Digital</h3>
-              <p class="tl-org">ANTONIO CUELLAR — Materiales de Construcción</p>
-              <ul>
-                <li><strong>E-commerce:</strong> gestión de Amazon en distintos mercados europeos y administración de PrestaShop.</li>
-                <li><strong>Publicidad digital:</strong> campañas en Amazon Advertising y Facebook Ads.</li>
-                <li><strong>Contenido y comunicación:</strong> redes sociales, WordPress, Mailchimp, fotografía y vídeo.</li>
-              </ul>
-            </article>
+                <article class="tl-item">
+                  <span class="tl-date mono">MAR 2022 — JUN 2022</span>
+                  <h3>Becario de desarrollo web</h3>
+                  <p class="tl-org">UNIR — La Universidad en Internet</p>
+                  <ul>
+                    <li><strong>Email marketing:</strong> plantillas responsive orientadas a conversión.</li>
+                    <li><strong>Webflow:</strong> creación y mantenimiento de sitios web interactivos.</li>
+                    <li><strong>HubSpot:</strong> desarrollo de landing pages para marketing y captación.</li>
+                  </ul>
+                </article>
 
-            <article class="tl-item">
-              <span class="tl-date mono">FORMACIÓN</span>
-              <h3>Formación académica y certificaciones</h3>
-              <ul>
-                <li><strong>Programa de Formación Permanente en Full Stack Developer</strong> — UNIR · 2024-2025</li>
-                <li><strong>Grado Superior en Desarrollo de Aplicaciones Web</strong> — Edix · 2020-2022</li>
-                <li><strong>Grado Superior en Gestión de Ventas y Espacios Comerciales</strong> — Gestión comercial y marketing · 2017-2019</li>
-                <li><strong>Bachillerato en Diseño y Artes Aplicadas</strong> — EASD Burgos · 2014-2017</li>
-                <li><strong>Certificaciones:</strong> Oracle Cloud Infrastructure AI Foundations, ITIL Foundation, Docker, TypeScript y Claude 101 / Claude Code.</li>
-              </ul>
-            </article>
+                <article class="tl-item">
+                  <span class="tl-date mono">2019 — 2020</span>
+                  <h3>Gestor de E-Commerce &amp; Marketing Digital</h3>
+                  <p class="tl-org">ANTONIO CUELLAR — Materiales de Construcción</p>
+                  <ul>
+                    <li><strong>E-commerce:</strong> gestión de Amazon en distintos mercados europeos y administración de PrestaShop.</li>
+                    <li><strong>Publicidad digital:</strong> campañas en Amazon Advertising y Facebook Ads.</li>
+                    <li><strong>Contenido y comunicación:</strong> redes sociales, WordPress, Mailchimp, fotografía y vídeo.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+
+            <div class="about-col">
+              <div class="about-col-head">
+                <h3>Formación académica y certificaciones</h3>
+                <span class="tag">EDU // 01–06</span>
+              </div>
+
+              <div class="timeline">
+                <article class="tl-item">
+                  <span class="tl-date mono">2026 — 2027</span>
+                  <h3>Programa de DevOps &amp; Cloud</h3>
+                  <p class="tl-org">Especialización en infraestructura, automatización y cloud</p>
+                </article>
+
+                <article class="tl-item">
+                  <span class="tl-date mono">2024 — 2025</span>
+                  <h3>Programa de Formación Permanente en Full Stack Developer</h3>
+                  <p class="tl-org">UNIR — Universidad Internacional de La Rioja</p>
+                </article>
+
+                <article class="tl-item">
+                  <span class="tl-date mono">2020 — 2022</span>
+                  <h3>Grado Superior en Desarrollo de Aplicaciones Web</h3>
+                  <p class="tl-org">Edix</p>
+                </article>
+
+                <article class="tl-item">
+                  <span class="tl-date mono">2017 — 2019</span>
+                  <h3>Grado Superior en Gestión de Ventas y Espacios Comerciales</h3>
+                  <p class="tl-org">Gestión comercial y marketing</p>
+                </article>
+
+                <article class="tl-item">
+                  <span class="tl-date mono">2014 — 2017</span>
+                  <h3>Bachillerato en Diseño y Artes Aplicadas</h3>
+                  <p class="tl-org">EASD Burgos</p>
+                </article>
+
+                <article class="tl-item">
+                  <span class="tl-date mono">CERTIFICACIONES</span>
+                  <h3>Acreditaciones técnicas</h3>
+                  <ul>
+                    <li>Oracle Cloud Infrastructure AI Foundations</li>
+                    <li>ITIL Foundation</li>
+                    <li>Docker &amp; TypeScript</li>
+                    <li>Claude 101 / Claude Code</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -582,7 +640,7 @@
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span class="mono">© 2026 RODRIGO SENDINO SANZ · ASCII DIGITAL EDITORIAL</span>
+        <span class="mono">© 2026 RODRIGO SENDINO SANZ</span>
         <div class="footer-links">
           <a href="/projects/">Catálogo</a>
           <a href="https://github.com/RodrigoSendinoSanz" target="_blank" rel="noopener">GitHub</a>

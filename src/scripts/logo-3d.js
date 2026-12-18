@@ -1,9 +1,65 @@
 /* =========================================================
-   LOGO 3D — Interactive mouse-tracking tilt effect
+   LOGO 3D — SVG stroke draw-in + Interactive 3D tilt
    Preserves the exact #bannerLogo3d behavior & reduced-motion
    ========================================================= */
 
+function initBannerLogoDraw(prefersReduced) {
+  const paths = Array.from(
+    document.querySelectorAll(
+      '.brand-mark .logo-svg path, .banner-logo-inner .banner-logo-svg path'
+    )
+  );
+  if (!paths.length) return;
+  if (document.documentElement.getAttribute('data-logo-draw-animated') === 'true') return;
+  document.documentElement.setAttribute('data-logo-draw-animated', 'true');
+
+  if (prefersReduced) {
+    paths.forEach((p) => {
+      p.style.strokeDashoffset = '0';
+      p.style.fill = 'var(--fg)';
+    });
+    return;
+  }
+
+  paths.forEach((path, i) => {
+    const len = typeof path.getTotalLength === 'function' ? path.getTotalLength() : 2000;
+    path.style.strokeDasharray = `${len}`;
+    path.style.strokeDashoffset = `${len}`;
+    path.style.fill = 'transparent';
+    path.style.strokeLinecap = 'round';
+    path.style.strokeLinejoin = 'round';
+
+    const drawDelay = 120 + i * 180;
+    const drawAnim = path.animate(
+      [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+      {
+        duration: 1100,
+        delay: drawDelay,
+        easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
+        fill: 'forwards',
+      }
+    );
+
+    drawAnim.onfinish = () => {
+      path.style.strokeDashoffset = '0';
+      path.animate(
+        [{ fill: 'transparent' }, { fill: 'var(--fg)' }],
+        {
+          duration: 450,
+          easing: 'ease-in',
+          fill: 'forwards',
+        }
+      ).onfinish = () => {
+        path.style.fill = 'var(--fg)';
+      };
+    };
+  });
+}
+
 export function initLogo3d() {
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  initBannerLogoDraw(motionQuery.matches);
+
   const container = document.getElementById('bannerLogo3d');
   if (!container) return;
 
@@ -24,7 +80,6 @@ export function initLogo3d() {
   let animFrame = null;
   let idleTimeout = null;
 
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (motionQuery.matches) {
     inner.classList.remove('idle');
     return;

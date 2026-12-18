@@ -17,7 +17,9 @@ export function initContactForm() {
     window.emailjs.init('sGHxLLa2XymtSJ7b5');
   }
 
-  const orb = orbSlot ? statusOrb(orbSlot, { ring: true }) : null;
+  const orb = orbSlot
+    ? statusOrb(orbSlot, { ring: true, look: { cellSize: 3 } })
+    : null;
   const btnCtrl = submitBtn
     ? buttonLoading(submitBtn, {
         label: submitLabel || submitBtn,

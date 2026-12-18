@@ -1,7 +1,7 @@
 /* =========================================================
    ASCIIFY SYSTEM — Unified Asciify Engine 5.1.36 integration
-   Manages WebGL2 backgrounds, SilkVeil, DitherImage, Decode,
-   SVG Dither patterns, reduced-motion, and clean teardown.
+   Always-on topographic/contour backgrounds, full-site decode,
+   DitherImage scroll reveals, SilkVeil, Compare lens, WaveTransition
    ========================================================= */
 
 import { background, topographic, contour } from 'asciify-engine/backgrounds';
@@ -9,6 +9,7 @@ import {
   silkVeil,
   ditherImage,
   decode,
+  compare,
   waveTransition,
   ditherPatternCss,
 } from 'asciify-engine/components';
@@ -20,10 +21,7 @@ export function initAsciifySystem() {
   const webglReady = isGlyphFieldSupported();
   const handles = [];
 
-  // Keep GPU context usage bounded
-  setFieldBudget(10);
-
-  // Expose capability state as data attribute for CSS fallbacks
+  setFieldBudget(12);
   document.documentElement.dataset.webgl = webglReady ? 'on' : 'off';
 
   /* 1. Zero-WebGL SVG dither textures on marked editorial surfaces */
@@ -32,10 +30,7 @@ export function initAsciifySystem() {
     const ink = isLight ? 'rgba(29,29,27,0.08)' : 'rgba(243,243,236,0.06)';
     document.querySelectorAll('[data-dither-bg]').forEach((el) => {
       const kind = el.getAttribute('data-dither-bg') || 'bayer4';
-      const css = ditherPatternCss(kind, {
-        ink,
-        scale: 2,
-      });
+      const css = ditherPatternCss(kind, { ink, scale: 2 });
       if (css) {
         el.style.backgroundImage = css;
       }
@@ -44,88 +39,66 @@ export function initAsciifySystem() {
   applyDitherPatterns();
   window.addEventListener('rss:theme-change', applyDitherPatterns);
 
-  /* 2. Hero / Header Generative Field + Ambient Motion Control */
-  let primaryField = null;
-  let isPaused = prefersReduced.matches;
-
-  const motionToggle = document.getElementById('motionToggle');
-  const syncMotionButton = () => {
-    if (!motionToggle) return;
-    motionToggle.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
-    const label = motionToggle.querySelector('.motion-label');
-    if (label) {
-      label.textContent = isPaused ? 'ASCII: PAUSA' : 'ASCII: VIVO';
-    }
-    motionToggle.setAttribute(
-      'aria-label',
-      isPaused ? 'Reanudar animación de fondo ASCII' : 'Pausar animación de fondo ASCII'
-    );
-  };
-
+  /* 2. Always-active Hero / Header Generative Field */
   const heroHost = document.querySelector('[data-ascii-bg]');
   if (heroHost && webglReady) {
     const presetName = heroHost.getAttribute('data-ascii-bg') || 'topographic';
     const preset = presetName === 'contour' ? contour : topographic;
     const clearEls = Array.from(heroHost.querySelectorAll('[data-ascii-clear]'));
 
-    primaryField = background(heroHost, {
+    const primaryField = background(heroHost, {
       preset,
       clear: clearEls,
-      cellSize: 11,
-      speed: prefersReduced.matches ? 0 : 0.68,
-      opacity: presetName === 'contour' ? 0.52 : 0.64,
+      cellSize: 12,
+      speed: prefersReduced.matches ? 0 : 0.72,
+      opacity: presetName === 'contour' ? 0.54 : 0.65,
       cursor: presetName !== 'contour' && !prefersReduced.matches,
       lazy: false,
+      look: { maxPixelRatio: 1 },
     });
     handles.push(primaryField);
 
-    // Pulse background on primary hero CTA click
     heroHost.querySelectorAll('[data-ascii-pulse]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (!isPaused && primaryField?.field?.pulse) {
-          primaryField.field.pulse({ element: btn, strength: 1.2 });
+        if (primaryField?.field?.pulse) {
+          primaryField.field.pulse({ element: btn, strength: 1.35 });
         }
       });
     });
   }
 
-  if (motionToggle) {
-    syncMotionButton();
-    motionToggle.addEventListener('click', () => {
-      isPaused = !isPaused;
-      if (primaryField) {
-        if (isPaused && typeof primaryField.pause === 'function') {
-          primaryField.pause();
-        } else if (!isPaused && typeof primaryField.play === 'function') {
-          primaryField.play();
-        } else {
-          primaryField.update({ speed: isPaused ? 0 : 0.68 });
-        }
-      }
-      syncMotionButton();
+  /* 3. Expressive Typography Decode on ALL text elements */
+  if (!prefersReduced.matches) {
+    const textTargets = document.querySelectorAll(
+      '[data-ascii-decode], h1 .line, h2, h3, .banner-sub, .section-sub, .featured-desc, .service-item p, .stack-card p, .tl-org, .tl-item li, .project-description, .site-nav a, .tag'
+    );
+    const seen = new Set();
+    textTargets.forEach((el) => {
+      if (seen.has(el) || el.closest('.sr-only') || el.id === 'contactStatusText') return;
+      seen.add(el);
+
+      const isInteractiveOrHeading =
+        el.matches('h1 .line, h2, h3, .site-nav a, .tag, [data-ascii-decode]');
+
+      const h = decode(el, {
+        scramble: true,
+        settle: 'text',
+        duration: isInteractiveOrHeading ? 640 : 480,
+        trigger: 'visible',
+        replayOnHover: isInteractiveOrHeading,
+      });
+      handles.push(h);
     });
   }
 
-  /* 3. Expressive Typography Decode */
-  document.querySelectorAll('[data-ascii-decode]').forEach((el) => {
-    const h = decode(el, {
-      scramble: true,
-      settle: 'text',
-      duration: 720,
-      trigger: 'visible',
-      replayOnHover: true,
-    });
-    handles.push(h);
-  });
-
-  /* 4. SilkVeil Stages (Featured project & selected live previews) */
+  /* 4. SilkVeil Stages */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-silk]').forEach((stage) => {
       const mode = stage.getAttribute('data-ascii-silk') || 'ascii';
       const veil = silkVeil(stage, {
         variant: 'lumen',
         mode,
-        state: prefersReduced.matches ? 'done' : 'refining',
+        state: prefersReduced.matches ? 'done' : 'generating',
         contentAware: true,
         ambientBleed: true,
         feather: true,
@@ -137,7 +110,20 @@ export function initAsciifySystem() {
     });
   }
 
-  /* 5. DitherImage on Portfolio Work Cards */
+  /* 5. Interactive Photo-to-ASCII Compare Lens (e.g. img/bg1.jpg) */
+  if (webglReady) {
+    document.querySelectorAll('[data-ascii-compare]').forEach((frame) => {
+      const img = frame.querySelector('img');
+      if (!img) return;
+      const cmp = compare(frame, {
+        image: img,
+        position: 52,
+      });
+      handles.push(cmp);
+    });
+  }
+
+  /* 6. DitherImage on Portfolio Work Cards (scroll reveal + hover) */
   if (webglReady) {
     document.querySelectorAll('[data-ascii-dither]').forEach((figure) => {
       const mark = figure.getAttribute('data-ascii-dither') || 'bayer';
@@ -145,13 +131,13 @@ export function initAsciifySystem() {
       const dither = ditherImage(figure, {
         mark,
         cellSize,
-        reveal: prefersReduced.matches ? 'none' : 'visible',
+        reveal: prefersReduced.matches ? 'none' : 'scroll',
       });
       handles.push(dither);
     });
   }
 
-  /* 6. WaveTransition helper for Catalog Filtering */
+  /* 7. WaveTransition helper for Catalog Filtering */
   const createWaveSwap = (containerEl) => {
     if (!containerEl || !webglReady || prefersReduced.matches) {
       return (fn) => fn();
@@ -165,10 +151,10 @@ export function initAsciifySystem() {
       refraction: 0.72,
     });
     handles.push(wave);
-    return (fn, origin) => wave.swap(fn, { direction: origin ? 'radial' : 'horizontal', origin });
+    return (fn, origin) =>
+      wave.swap(fn, { direction: origin ? 'radial' : 'horizontal', origin });
   };
 
-  /* Clean up all Asciify instances on unload */
   window.addEventListener('pagehide', () => {
     for (const h of handles) {
       if (h && typeof h.destroy === 'function') {
