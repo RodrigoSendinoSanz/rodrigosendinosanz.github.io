@@ -121,6 +121,27 @@ export function initAsciifySystem() {
       respectReducedMotion: true,
     });
 
+    const modeButtons = Array.from(livingHero.parentElement?.querySelectorAll('[data-banner-mode]') || []);
+    const setBannerMode = (mode) => {
+      const settings = {
+        ascii: { mark: 'glyph', charset: ' .:-=+*#%@', scene: 'none', hover: 'liquid-glass' },
+        braille: { mark: 'glyph', charset: '  \u2800\u2801\u2803\u2807\u2817\u2837\u28b7\u28ff', scene: 'none', hover: 'liquid-glass' },
+        bayer: { mark: 'bayer', charset: ' .:-=+*#%@', scene: 'none', hover: 'liquid-glass' },
+        topographic: { mark: 'glyph', charset: ' .:-=+*#%@', scene: 'topographic', hover: 'lantern' },
+        glass: { mark: 'glyph', charset: ' .:-=+*#%@', scene: 'none', hover: 'liquid-glass' },
+      }[mode] || { mark: 'glyph', charset: ' .:-=+*#%@', scene: 'none', hover: 'liquid-glass' };
+
+      field.update(settings);
+      modeButtons.forEach((button) => {
+        const active = button.dataset.bannerMode === mode;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+    };
+    modeButtons.forEach((button) => {
+      button.addEventListener('click', () => setBannerMode(button.dataset.bannerMode));
+    });
+
     const showPoster = (url) => {
       if (heroPosterSource) heroPosterSource.srcset = url;
       if (heroPoster) heroPoster.src = url;

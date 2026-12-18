@@ -93,23 +93,33 @@
     <main class="page" id="main-content">
       <!-- ===================== HERO ===================== -->
       <section class="banner" id="banner">
-        <div
-          class="banner-bg-stage"
-          data-ascii-living-set='[
-            {"label":"EST. BURGOS, ES",
-             "desktop":"/img/catedral-burgos-desktop.jpg",
-             "mobile":"/img/catedral-burgos-mobile.jpg"},
-            {"label":"EST. MADRID, ES",
-             "desktop":"/img/gran-via-madrid-desktop.jpg",
-             "mobile":"/img/gran-via-madrid-mobile.jpg"}
-          ]'
-          aria-hidden="true"
-        >
-          <picture>
-            <source media="(max-width: 860px)" srcset="/img/catedral-burgos-mobile.jpg" />
-            <img src="/img/catedral-burgos-desktop.jpg" alt="" />
-          </picture>
-          <canvas class="banner-ascii-canvas" aria-hidden="true"></canvas>
+        <div class="banner-cinema-shell">
+          <div
+            class="banner-bg-stage"
+            data-ascii-living-set='[
+              {"label":"EST. BURGOS, ES",
+               "desktop":"/img/catedral-burgos-desktop.jpg",
+               "mobile":"/img/catedral-burgos-mobile.jpg"},
+              {"label":"EST. MADRID, ES",
+               "desktop":"/img/gran-via-madrid-desktop.jpg",
+               "mobile":"/img/gran-via-madrid-mobile.jpg"}
+            ]'
+            aria-label="Burgos y Madrid — escena ASCII interactiva"
+            role="img"
+          >
+            <picture>
+              <source media="(max-width: 860px)" srcset="/img/catedral-burgos-mobile.jpg" />
+              <img src="/img/catedral-burgos-desktop.jpg" alt="" />
+            </picture>
+            <canvas class="banner-ascii-canvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="banner-cinema-dock" role="tablist" aria-label="Modos de representación del hero">
+            <button type="button" role="tab" aria-selected="true" class="banner-mode is-active" data-banner-mode="ascii">ASCII</button>
+            <button type="button" role="tab" aria-selected="false" class="banner-mode" data-banner-mode="braille">Braille</button>
+            <button type="button" role="tab" aria-selected="false" class="banner-mode" data-banner-mode="bayer">Bayer</button>
+            <button type="button" role="tab" aria-selected="false" class="banner-mode" data-banner-mode="topographic">Topographic</button>
+            <button type="button" role="tab" aria-selected="false" class="banner-mode" data-banner-mode="glass">Liquid glass</button>
+          </div>
         </div>
         <div class="container banner-grid">
           <div class="banner-copy ascii-veil" data-ascii-clear>
