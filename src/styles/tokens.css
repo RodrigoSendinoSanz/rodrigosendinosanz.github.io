@@ -1,0 +1,83 @@
+/* =========================================================
+   TOKENS — TERMINAL EDITORIAL (Sharp Geometry)
+   Dark (default) & Light (warm neutral + orange accent)
+   ========================================================= */
+
+:root {
+  /* Core Surfaces & Text (Dark) */
+  --bg: #0a0a0b;
+  --bg-2: #111114;
+  --bg-3: #16161a;
+  --surface-glass: rgba(17, 17, 20, 0.78);
+  --line: #2a2a30;
+  --line-soft: #1d1d22;
+  --fg: #f3f3ec;
+  --muted: #9a9a92;
+
+  /* Accent & Status */
+  --accent: #25ff8c;
+  --accent-ink: #07140d;
+  --accent-soft: rgba(37, 255, 140, 0.14);
+  --accent-border: rgba(37, 255, 140, 0.48);
+  --success: #25ff8c;
+  --warning: #f5b942;
+  --error: #ff5c5c;
+
+  /* Asciify Engine Semantic Ink Tokens */
+  --ascii-ink-strong: color-mix(in oklab, var(--fg) 92%, var(--bg));
+  --ascii-ink: color-mix(in oklab, var(--fg) 48%, var(--bg));
+  --ascii-success: var(--success);
+  --ascii-warning: var(--warning);
+  --ascii-error: var(--error);
+
+  /* Typography — Terminal-first */
+  --font-sans: "JetBrains Mono", "Space Grotesk", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii — Straight Terminal Edges */
+  --r-xs: 0px;
+  --r-inner: 0px;
+  --r-panel: 0px;
+  --r-pill: 0px;
+  --container: 1220px;
+  --header-h: 68px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-ascii: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-ui: 260ms;
+
+  /* Scrollbar */
+  --scrollbar-track: #111114;
+  --scrollbar-thumb: #25ff8c;
+}
+
+/* Light Mode — Warm Paper + Orange Accent */
+html.light {
+  --bg: #f4f4f0;
+  --bg-2: #e8e8e2;
+  --bg-3: #ddddd6;
+  --surface-glass: rgba(244, 244, 240, 0.82);
+  --line: #b8b8aa;
+  --line-soft: #cfcfc2;
+  --fg: #1d1d1b;
+  --muted: #57574f;
+
+  --accent: #d64800;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(214, 72, 0, 0.12);
+  --accent-border: rgba(214, 72, 0, 0.45);
+  --success: #006644;
+  --warning: #a15c00;
+  --error: #b91c1c;
+
+  --ascii-ink-strong: color-mix(in oklab, var(--fg) 90%, var(--bg));
+  --ascii-ink: color-mix(in oklab, var(--fg) 46%, var(--bg));
+  --ascii-success: var(--success);
+  --ascii-warning: var(--warning);
+  --ascii-error: var(--error);
+
+  --scrollbar-track: #e8e8e2;
+  --scrollbar-thumb: #d64800;
+}

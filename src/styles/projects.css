@@ -1,0 +1,228 @@
+/* =========================================================
+   PROJECTS CATALOG — Editorial Header, Filters, ASCII Cards
+   ========================================================= */
+
+.catalog-hero {
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--header-h) + clamp(36px, 6vw, 76px)) 0 clamp(40px, 5vw, 64px);
+  overflow: hidden;
+}
+
+.catalog-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 72ch;
+}
+
+.catalog-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.catalog-back:hover {
+  color: var(--accent);
+}
+
+.catalog-title {
+  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.catalog-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------------- FILTERS ---------------- */
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.filter-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* ---------------- GRID & CARDS ---------------- */
+.catalog-section {
+  padding: clamp(32px, 5vw, 56px) 0 clamp(64px, 8vw, 100px);
+  border-top: 1px solid var(--line-soft);
+}
+
+.projects-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--bg-2);
+  overflow: hidden;
+  transition: transform var(--dur-ui) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.project-card[hidden] {
+  display: none;
+}
+
+.project-card:hover:not(.is-soon) {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.project-stage {
+  position: relative;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg-3);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.project-stage-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+}
+
+.project-stage-index {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.project-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--bg);
+}
+
+.project-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--fg);
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project-stage-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: var(--r-inner);
+}
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  flex: 1;
+}
+
+.project-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.project-description {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.project-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.project-actions {
+  padding-top: 8px;
+}
+
+.project-card.is-soon {
+  opacity: 0.82;
+}
+
+@media (max-width: 1024px) {
+  .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
